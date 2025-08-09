@@ -1,75 +1,81 @@
-import {writeFileSync} from 'fs';
-import {RendererFactory, RendererType} from './factories/RendererFactory';
-import {Section} from './nodes/Section';
-import {Paragraph} from './nodes/Paragraph';
-import {List} from './nodes/List';
-import {RenderEventPublisher} from './RenderEventPublisher';
-import {RenderLoggerSubscriber} from './subscribers/RenderLoggerSubscriber';
-import {SummaryCollector} from './subscribers/SummaryCollector';
-import {PerformanceSubscriber} from './subscribers/PerformanceSubscriber';
+import { TaskManager } from './services/TaskManager';
 
-const logger = new RenderLoggerSubscriber();
-const summary = new SummaryCollector();
-const perf = new PerformanceSubscriber();
+const manager = new TaskManager();
 
-RenderEventPublisher.subscribe(logger);
-RenderEventPublisher.subscribe(summary);
-RenderEventPublisher.subscribe(perf);
+// Додаємо нову задачу
+const taskId = manager.addTask({
+    title: 'Завершити домашнє завдання',
+    priority: 'high'
+});
 
-function createDocument(format: RendererType): string {
-  const renderer = RendererFactory.create(format);
-  const doc = new Section('Структурні патерни', renderer, [], 1);
+console.log('--- Після додавання задачі ---');
+console.log(manager.getTasks());
 
-  const patterns = new Section(
-    'Основні патерни',
-    renderer,
-    [
-      new Paragraph('Розглянемо два важливих структурних патерни.', renderer),
-      new Section(
-        'Composite',
-        renderer,
-        [
-          new Paragraph(
-            "Дозволяє створювати деревоподібні структури об'єктів.",
-            renderer
-          ),
-          new List(
-            ['Спрощує структуру', 'Гнучкий код', 'Легка підтримка'],
-            renderer
-          ),
-        ],
-        2
-      ),
-      new Section(
-        'Bridge',
-        renderer,
-        [
-          new Paragraph('Розділяє абстракцію та реалізацію.', renderer),
-          new List(['Незалежні зміни', 'Краща масштабованість'], renderer),
-        ],
-        2
-      ),
-    ],
-    2
-  );
+// Оновлюємо задачу
+manager.updateTask(taskId, {
+    title: 'Завершити складне домашнє завдання',
+    priority: 'medium'
+});
 
-  doc.add(patterns);
-  return doc.render();
-}
+console.log('--- Після оновлення задачі ---');
+console.log(manager.getTasks());
 
-const {format, output} = {
-  format: (process.argv[2] || 'markdown') as RendererType,
-  output: process.argv[3],
-};
+// Позначаємо задачу як виконану
+manager.completeTask(taskId, true);
 
-summary.reset();
-perf.reset();
+console.log('--- Після позначення як виконаної ---');
+console.log(manager.getTasks());
 
-const content = createDocument(format);
-const renderer = RendererFactory.create(format);
-const result = renderer.wrapDocument(content);
+// Видаляємо задачу
+manager.removeTask(taskId);
 
-summary.printSummary();
-perf.printPerformance();
+console.log('--- Після видалення задачі ---');
+console.log(manager.getTasks());
 
-output ? writeFileSync(output, result) : console.log(result);
+// Скасовуємо видалення
+manager.undo();
+
+console.log('--- Після undo видалення ---');
+console.log(manager.getTasks());
+
+// Скасовуємо зміну статусу (completed)
+manager.undo();
+
+console.log('--- Після undo виконання задачі ---');
+console.log(manager.getTasks());
+
+// Скасовуємо оновлення задачі
+manager.undo();
+
+console.log('--- Після undo оновлення задачі ---');
+console.log(manager.getTasks());
+
+// Скасовуємо додавання задачі
+manager.undo();
+
+console.log('--- Після undo додавання задачі ---');
+console.log(manager.getTasks());
+
+// Відновлюємо додавання задачі
+manager.redo();
+
+console.log('--- Після redo додавання задачі ---');
+console.log(manager.getTasks());
+
+// Відновлюємо оновлення задачі
+manager.redo();
+
+console.log('--- Після redo оновлення задачі ---');
+console.log(manager.getTasks());
+
+// Відновлюємо зміну статусу
+manager.redo();
+
+console.log('--- Після redo виконання задачі ---');
+console.log(manager.getTasks());
+
+// Відновлюємо видалення задачі
+manager.redo();
+
+console.log('--- Після redo видалення задачі ---');
+console.log(manager.getTasks()); 

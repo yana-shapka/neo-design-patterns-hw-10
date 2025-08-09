@@ -1,12 +1,10 @@
 {
-  "name": "neo-design-patterns-hw-04",
+  "name": "neo-design-patterns-hw-10",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "ts-node src/main.ts",
-    "build": "tsc",
-    "clean": "rimraf dist"
+    "start": "npx ts-node ./src/main.ts"
   },
   "repository": {
     "type": "git",
@@ -17,9 +15,9 @@
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/yana-shapka/neo-design-patterns-hw-06/issues"
+    "url": "https://github.com/yana-shapka/neo-design-patterns-hw-10/issues"
   },
-  "homepage": "https://github.com/yana-shapka/neo-design-patterns-hw-06#readme",
+  "homepage": "https://github.com/yana-shapka/neo-design-patterns-hw-10#readme",
   "devDependencies": {
     "@types/node": "^24.0.14",
     "ts-node": "^10.9.2",
